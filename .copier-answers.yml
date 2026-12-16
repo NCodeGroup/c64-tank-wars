@@ -1,9 +1,9 @@
 # Written by Copier; never edit by hand. Change an answer with .template\Update-Project.ps1 -Data.
-_commit: v0.177.0
+_commit: v0.211.0
 _src_path: https://github.com/NCodeGroup/project-template.git
 author_name: Marcin Polewski
 build_command: ./build/build.ps1
-code_review: false
+code_review: true
 conduct_contact: ''
 contributions: maintainers
 file_headers: true

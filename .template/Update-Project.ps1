@@ -116,6 +116,11 @@
     names the first five, because IDE0073 then fails the build for each (the template's ADR-0148); it rewrites none.
     An existing project keeps off the checks a new one starts with until -Data turns them on: csharp_format, node_lint,
     coverage_gate and file_headers are false when its answers lack them.
+    A Node.js project whose answers lack package_manager, from before template v0.5.0, keeps npm rather than the pnpm
+    default (the template's ADR-0202).
+    When -Data moves a Node.js project to another package_manager, build_command and test_command that still hold the
+    old manager's defaults move with it, and the update names each that still runs the old manager and, for pnpm, the
+    pnpm-lock.yaml to commit (the template's ADR-0203).
     A blank license answer beside a package_license answer, which template v0.63.0 replaced with license, takes that
     value, and the update says so. A NuGet package needs a license: when the answers and -Data give a library none, it
     stops before it changes anything and prints the -Data @{ license = '<SPDX expression, such as MIT or Apache-2.0>' }
@@ -148,9 +153,10 @@
     A project without a default_branch answer gets the branch origin/HEAD names, recorded only when it isn't main, so
     the workflows run on it and a library's README badges read it (the template's ADR-0060).
     When SECURITY.md, or the template's change to it that the update shows, says releases are immutable and a workflow
-    in .github/workflows runs on a release event or uploads release assets, whose releases the template's
-    tools/Set-RepositoryBaseline.ps1 leaves mutable, it says to delete or leave out that paragraph, also when the
-    project is already up to date (the template's ADR-0028).
+    in .github/workflows runs on a release event or uploads release assets, or .copier-answers.yml answers
+    mutable_releases: true, whose releases the template's tools/Set-RepositoryBaseline.ps1 leaves mutable, it says to
+    delete or leave out that paragraph, also when the project is already up to date (the template's ADR-0028 and
+    ADR-0903).
     With NCode Review, when .github/workflows/code-review.yml pins NCodeGroup/code-review before v1.5.0, passes no
     approve: true or passes approve: true without approver-private-key, or AGENTS.md's Landing section doesn't say
     draft: yes, it says what to change, to store the approver's key with tools/Enable-CodeReview.ps1
@@ -259,10 +265,35 @@ function Get-ReleasePolicyAnswer {
 
 # The checks a new project starts with and an existing one keeps off until it opts in (the template's ADR-0148,
 # ADR-0201, ADR-0026 and ADR-0027): --data <answer>=false for each the answers file lacks and -Data doesn't set.
+# A Node.js project from before the package_manager question keeps npm, the manager it had, not the default (ADR-0202).
 function Get-OptInData([hashtable]$Given = $Data) {
     foreach ($key in 'csharp_format', 'node_lint', 'coverage_gate', 'file_headers') {
         if (-not (Get-Answer $key) -and -not $Given.ContainsKey($key)) { '--data', "$key=false" }
     }
+    if ((Get-Answer 'stack') -eq 'node' -and -not (Get-Answer 'package_manager') -and -not $Given.ContainsKey('package_manager')) { '--data', 'package_manager=npm' }
+}
+
+# The package managers a Node.js project moves from and to, when $New names one other than $Old: the two names, with
+# a blank $Old read as npm, which a project from before the package_manager question had (the template's ADR-0203).
+function Get-PackageManagerMove([string]$Old, [string]$New) {
+    $from = if ($Old.Trim()) { $Old.Trim() } else { 'npm' }
+    $to = $New.Trim()
+    if ($to -and $to -ne $from) { , @($from, $to) }
+}
+
+# When -Data moves a Node.js project to another package manager, build_command and test_command that still hold the
+# old manager's defaults, "<old> run build" and "<old> run test", move with it unless -Data sets them (the template's
+# ADR-0203): the answers to add to -Data, in that order. A project whose answers lack package_manager had npm.
+function Get-ManagerCommandAnswer([hashtable]$Given = $Data) {
+    $moved = [ordered]@{}
+    if ((Get-Answer 'stack') -ne 'node' -or -not $Given.ContainsKey('package_manager')) { return $moved }
+    $move = Get-PackageManagerMove "$(Get-Answer 'package_manager')" "$($Given['package_manager'])"
+    if (-not $move) { return $moved }
+    $old, $new = $move
+    foreach ($pair in @(@('build_command', 'build'), @('test_command', 'test'))) {
+        if (-not $Given.ContainsKey($pair[0]) -and "$(Get-Answer $pair[0])".Trim() -eq "$old run $($pair[1])") { $moved[$pair[0]] = "$new run $($pair[1])" }
+    }
+    $moved
 }
 
 # A project from before the license question has no license answer: an update keeps it without a license rather than
@@ -311,6 +342,28 @@ function Get-ContributionsNote([string]$Before) {
     "Contribution policy: the project had no contributions answer, so the update recorded the default, $recorded ($meaning). The default is never open: tools/Set-RepositoryBaseline.ps1 enforces it on the repository, and opens it only for an answer of open. To choose another policy, run the command below in the repository, then edit the policy's lines in CONTRIBUTING.md, README.md and AGENTS.md, which are the project's (the template's ADR-0052):"
     "  .\.template\Update-Project.ps1 -Data @{ contributions = '<open|curated|maintainers>' }"
     if ($recorded -ne 'open') { "Only an open project labels issues good first issue or help wanted, which offer them to anyone: remove those labels from the open issues, or choose open. A curated project invites a pull request in a comment on its issue (the template's ADR-0059)." }
+}
+
+# A Node.js project that -Data moved to another package manager: each of build_command and test_command that still
+# names the old manager after the update, and, for pnpm, the pnpm-lock.yaml to commit (the template's ADR-0203).
+# $Before is the package_manager answer before the update, blank for a project from before the question, which had npm.
+function Get-PackageManagerNote([string]$Before) {
+    if ((Get-Answer 'stack') -ne 'node' -or -not $Data.ContainsKey('package_manager')) { return }
+    $move = Get-PackageManagerMove $Before "$(Get-Answer 'package_manager')"
+    if (-not $move) { return }
+    $old, $new = $move
+    $stale = @(foreach ($key in 'build_command', 'test_command') {
+            $value = "$(Get-Answer $key)".Trim()
+            if ($value -match "(?<![\w-])$([regex]::Escape($old))(?![\w-])") { "  - ${key}: $value" }
+        })
+    $lock = $new -eq 'pnpm' -and -not (Test-Path -LiteralPath pnpm-lock.yaml -PathType Leaf)
+    if (-not $stale -and -not $lock) { return }
+    ''
+    if ($stale) {
+        "package_manager moved from $old to $new, and these answers still run ${old}: give each the $new command, such as -Data @{ build_command = '$new run build' } (the template's ADR-0203):"
+        $stale
+    }
+    if ($lock) { "Run pnpm install and commit pnpm-lock.yaml, also while package.json lists no dependency: pnpm writes it on its first install or run, to record pnpm itself, and CI's check that the build and the tests change no file fails on it untracked (the template's ADR-0203)." }
 }
 
 # documentation_achievements asks for the badge in README.md within 48 hours of earning a level, and README.md is
@@ -619,15 +672,17 @@ function Test-ReleaseAssetWorkflow([string]$Text) {
 
 # SECURITY.md's Verify a Release section says releases are immutable, which the template's
 # tools/Set-RepositoryBaseline.ps1 leaves off where a workflow runs on a release event or uploads release assets
-# (ADR-0028).
+# (ADR-0028), or where the project's .copier-answers.yml answers mutable_releases: true (ADR-0903).
 # The template's Adopt-Project.ps1 has a copy of this function; tests/Test-UpdateNotes.ps1 keeps the copies equal.
 function Get-ImmutableReleaseNote([bool]$Offered) {
     $says = (Test-Path -LiteralPath SECURITY.md) -and (Get-Content -LiteralPath SECURITY.md -Raw) -match '(?m)^Releases are immutable'
-    if (-not ($says -or $Offered) -or -not (Test-Path -LiteralPath .github/workflows)) { return }
-    $files = @(Get-ChildItem -LiteralPath .github/workflows -File | Where-Object { $_.Name -match '\.ya?ml$' -and (Test-ReleaseAssetWorkflow (Get-Content -LiteralPath $_.FullName -Raw)) } | ForEach-Object { ".github/workflows/$($_.Name)" })
-    if (-not $files) { return }
+    if (-not ($says -or $Offered)) { return }
+    $files = @(if (Test-Path -LiteralPath .github/workflows) { Get-ChildItem -LiteralPath .github/workflows -File | Where-Object { $_.Name -match '\.ya?ml$' -and (Test-ReleaseAssetWorkflow (Get-Content -LiteralPath $_.FullName -Raw)) } | ForEach-Object { ".github/workflows/$($_.Name)" } })
+    $mutable = (Test-Path -LiteralPath .copier-answers.yml) -and (Get-Answer 'mutable_releases') -eq 'true'
+    if (-not ($files.Count -or $mutable)) { return }
+    $why = @(if ($files.Count) { "$($files -join ', ') run on a release event or upload release assets, which an immutable release refuses once it is published" }; if ($mutable) { 'the mutable_releases answer in .copier-answers.yml is true' }) -join ', and '
     ''
-    "$(if ($says) { 'SECURITY.md says' } else { 'The template''s change to SECURITY.md above says' }) releases are immutable, but $($files -join ', ') run on a release event or upload release assets, which an immutable release refuses once it is published, so the template's tools/Set-RepositoryBaseline.ps1 leaves this repository's releases mutable (the template's ADR-0028, in docs/decisions/project-template/). $(if ($says) { 'Delete' } else { 'Leave out' }) the paragraph of its Verify a Release section that starts `"Releases are immutable`"."
+    "$(if ($says) { 'SECURITY.md says' } else { 'The template''s change to SECURITY.md above says' }) releases are immutable, but $why, so the template's tools/Set-RepositoryBaseline.ps1 leaves this repository's releases mutable (the template's ADR-0028$(if ($mutable) { ' and ADR-0903' }), in docs/decisions/project-template/). $(if ($says) { 'Delete' } else { 'Leave out' }) the paragraph of its Verify a Release section that starts `"Releases are immutable`"."
 }
 
 # tag-release.yml grants ci.yml only contents: read (ADR-0026). GitHub checks every job of a called workflow against
@@ -673,6 +728,97 @@ function Get-CiPermissionNote {
     if (-not $findings) { return }
     ''
     ".github/workflows/ci.yml asks for more than contents: read: $($findings -join '; '). .github/workflows/tag-release.yml runs ci.yml as a reusable workflow before it tags a release and grants it only contents: read, and GitHub fails that run as it starts when a job of ci.yml asks for more, whatever the job's if: says, so no release is tagged or published. Move each such job into a workflow of its own, such as .github/workflows/coverage.yml, and keep ci.yml's top-level permissions at contents: read (the template's ADR-0026, in docs/decisions/project-template/)."
+}
+
+# A workflow file's permissions: blocks: the workflow's own (Permissions) and each job's, with the workflow the job
+# calls (Uses). A block is a hashtable of scope to level; read-all and write-all give every scope, as *. Permissions is
+# $null where the workflow or the job sets none.
+function Get-WorkflowPermission([string]$Path) {
+    $workflow = [pscustomobject]@{ Permissions = $null; Jobs = [ordered]@{} }
+    $inJobs = $false
+    $jobIndent = -1
+    $keyIndent = -1
+    $job = $null
+    $owner = $null
+    $blockIndent = -1
+    foreach ($line in Get-Content -LiteralPath $Path) {
+        if ($line -notmatch '^(\s*)([\w-]+):\s*(.*?)\s*(?:#.*)?$') { continue }
+        $indent, $key, $value = $Matches[1].Length, $Matches[2], $Matches[3].Trim('''', '"')
+        if ($owner -and $indent -gt $blockIndent) { $owner.Permissions[$key] = $value; continue }
+        $owner = $null
+        if ($indent -eq 0) {
+            $inJobs = $key -eq 'jobs'
+            $jobIndent = -1
+            if ($key -ne 'permissions') { continue }
+            $target = $workflow
+        }
+        elseif (-not $inJobs) { continue }
+        elseif ($jobIndent -lt 0 -or $indent -le $jobIndent) {
+            $jobIndent = $indent
+            $keyIndent = -1
+            $job = [pscustomobject]@{ Permissions = $null; Uses = $null }
+            $workflow.Jobs[$key] = $job
+            continue
+        }
+        else {
+            if ($keyIndent -lt 0) { $keyIndent = $indent }
+            if ($indent -ne $keyIndent) { continue }
+            if ($key -eq 'uses') { $job.Uses = $value; continue }
+            if ($key -ne 'permissions') { continue }
+            $target = $job
+        }
+        $target.Permissions = @{}
+        if ($value -in 'read-all', 'write-all') { $target.Permissions['*'] = $value.Split('-')[0] }
+        elseif ($value) {
+            foreach ($pair in $value.Trim('{', '}', ' ') -split ',') {
+                if ($pair -match '^\s*[''"]?([\w-]+)[''"]?\s*:\s*[''"]?(\w+)[''"]?\s*$') { $target.Permissions[$Matches[1]] = $Matches[2] }
+            }
+        }
+        else { $owner = $target; $blockIndent = $indent }
+    }
+    $workflow
+}
+
+# A job that calls a workflow of this repository (uses: ./.github/workflows/<file>) has to grant each permission a job
+# of that workflow asks for: GitHub checks every called job against its caller as the run starts, whatever the job's
+# if: says, and refuses the whole run when one asks for more. A project-owned caller, such as a library's publish.yml,
+# lacks a permission a template-owned workflow it calls starts asking for when the project skips the template's hunk
+# that grants it. Get-CiPermissionNote covers tag-release.yml's call of ci.yml. A caller that sets no permissions, in
+# the job or its workflow, gets the repository's default, which the update can't read, so it is left out.
+function Get-CalledWorkflowPermissionNote {
+    if (-not (Test-Path -LiteralPath .github/workflows -PathType Container)) { return }
+    $rank = @{ none = 0; read = 1; write = 2 }
+    $findings = foreach ($file in Get-ChildItem -LiteralPath .github/workflows -File | Where-Object { $_.Name -match '\.ya?ml$' } | Sort-Object Name) {
+        $caller = Get-WorkflowPermission $file.FullName
+        foreach ($jobName in $caller.Jobs.Keys) {
+            $job = $caller.Jobs[$jobName]
+            if ("$($job.Uses)" -cnotmatch '^\./\.github/workflows/([A-Za-z0-9_.-]+\.ya?ml)\z') { continue }
+            $calledName = $Matches[1]
+            if ($file.Name -eq 'tag-release.yml' -and $calledName -eq 'ci.yml') { continue }
+            $calledPath = Join-Path $file.DirectoryName $calledName
+            if (-not (Test-Path -LiteralPath $calledPath -PathType Leaf)) { continue }
+            $granted = if ($null -ne $job.Permissions) { $job.Permissions } else { $caller.Permissions }
+            if ($null -eq $granted) { continue }
+            $called = Get-WorkflowPermission $calledPath
+            $missing = [ordered]@{}
+            foreach ($calledJob in $called.Jobs.Values) {
+                $asked = if ($null -ne $calledJob.Permissions) { $calledJob.Permissions } else { $called.Permissions }
+                if ($null -eq $asked) { continue }
+                foreach ($scope in @($asked.Keys | Sort-Object)) {
+                    $want = [int]$rank["$($asked[$scope])"]
+                    $have = if ($scope -ne '*' -and $granted.ContainsKey($scope)) { [int]$rank["$($granted[$scope])"] } else { [int]$rank["$($granted['*'])"] }
+                    if ($want -gt $have -and $want -gt [int]$rank["$($missing[$scope])"]) { $missing[$scope] = $asked[$scope] }
+                }
+            }
+            if (-not $missing.Count) { continue }
+            $list = @(foreach ($scope in $missing.Keys) { if ($scope -eq '*') { "$($missing[$scope])-all" } else { "${scope}: $($missing[$scope])" } }) -join ', '
+            "  .github/workflows/$($file.Name), job ${jobName}: add $list for .github/workflows/$calledName"
+        }
+    }
+    if (-not $findings) { return }
+    ''
+    'These jobs call a workflow of this repository and grant it less than its jobs ask for. GitHub checks every job of a called workflow against its caller''s permissions as the run starts, whatever the job''s if: says, and refuses the whole run when one asks for more, so none of its jobs runs. Add each permission named to the calling job''s permissions: block, or to its workflow''s top-level permissions: when the job has none. Where the template''s change to the caller is shown above, the hunk that grants it is required, not optional:'
+    $findings
 }
 
 # Calls the host's API and returns the HTTP status and the body. The status comes from the response's own status line
@@ -1213,11 +1359,13 @@ function Get-CodeQLWorkflowNote([object[]]$Changes, [string]$Repository) {
 }
 
 # After every update of a project with a GitHub origin, the command that brings the repository's GitHub settings up to
-# this template version: $Repository is the origin's Owner/Name. The script reads the default branch's
-# .copier-answers.yml, AGENTS.md and workflows, so the command needs no other argument (the template's ADR-0068).
-# Nothing when the origin is not on GitHub.
-function Get-BaselineNote([string]$Repository) {
+# this template version: $Repository is the origin's Owner/Name, and $Answer the project's repository answer, which
+# the command names instead when it is set, since a renamed repository's origin can still name the old one. The
+# script reads the default branch's .copier-answers.yml, AGENTS.md and workflows, so the command needs no other
+# argument (the template's ADR-0068). Nothing when the origin is not on GitHub.
+function Get-BaselineNote([string]$Repository, [string]$Answer) {
     if (-not $Repository) { return }
+    if ("$Answer".Trim()) { $Repository = "$Answer".Trim() }
     ''
     "Once this update merges, bring the repository's GitHub settings up to this template version: from the template's clone, run tools/Set-RepositoryBaseline.ps1 -Repo $Repository. It reads the default branch's .copier-answers.yml, AGENTS.md and workflows, so it needs no other argument (the template's ADR-0068, in docs/decisions/project-template/)."
 }
@@ -1235,11 +1383,12 @@ function Get-DevContainerNote([object[]]$Changes) {
 
 # CONTRIBUTING.md, AGENTS.md and README.md are the project's, so an update names each of them that says PowerShell 7
 # alone, in the template's words or its own, with the line the template writes and each line that says it: the
-# template's scripts declare #Requires -Version 7.6. The template's dev container sentences ("installs PowerShell 7",
-# "has Git and PowerShell 7") say what the container installs, not the floor, so they don't count.
+# template's scripts declare #Requires -Version 7.6. A line that names the dev container, "dev container" or
+# ".devcontainer", says what the container installs, not the floor, in the template's words or a project's own, and
+# so do "installs PowerShell 7" and "has Git and PowerShell 7": none of them counts.
 function Get-PowerShellFloorNote {
     $templateLines = [ordered]@{
-        'CONTRIBUTING.md' = '- Git, and PowerShell 7.6 or later (`pwsh`): every command here runs from the repository root in PowerShell 7.6 or later.'
+        'CONTRIBUTING.md' = '- Git, and PowerShell 7.6 or later (`pwsh`), in which every command here runs from the repository root.'
         'AGENTS.md'       = 'Run from the repository root in PowerShell 7.6 or later.'
         'README.md'       = 'Run from the repository root in PowerShell 7.6 or later:'
     }
@@ -1247,9 +1396,10 @@ function Get-PowerShellFloorNote {
         foreach ($file in $templateLines.Keys) {
             if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { continue }
             $text = [string](Get-Content -LiteralPath $file -Raw)
-            $found = @([regex]::Matches($text, '(?<!\binstalls\s+)(?<!\bhas Git and\s+)\bPowerShell\s+7(?!\d|\.\d|\s*\(7\.\d)'))
-            if (-not $found.Count) { continue }
             $all = $text -split '\r?\n'
+            $found = @([regex]::Matches($text, '(?<!\binstalls\s+)(?<!\bhas Git and\s+)\bPowerShell\s+7(?!\d|\.\d|\s*\(7\.\d)') |
+                    Where-Object { $all[($text.Substring(0, $_.Index) -split '\n').Count - 1] -notmatch '(?i)dev container|\.devcontainer' })
+            if (-not $found.Count) { continue }
             "  - ${file}: $($templateLines[$file])"
             foreach ($n in @($found | ForEach-Object { ($text.Substring(0, $_.Index) -split '\n').Count } | Sort-Object -Unique)) {
                 "    line ${n}: $($all[$n - 1].Trim())"
@@ -1498,6 +1648,14 @@ function Get-PackageMetadataDrift {
         foreach ($field in 'Description', 'PackageTags') {
             $publishedText = ($publishedValues[$field] -replace '\s+', ' ').Trim()
             $localText = ([string]$local[$field] -replace '\s+', ' ').Trim()
+            # A published Description that is the SDK's default is no description the project published, so none
+            # is lost, but nuget.org shows the placeholder while the project still sets none (ADR-0204).
+            if ($field -eq 'Description' -and $publishedText -eq 'Package Description') {
+                if (-not $localText -or $localText -eq 'Package Description') {
+                    [pscustomobject]@{ Id = $id; Version = $version; Field = $field; Kind = 'Default'; Message = "$relative sets no Description, so $id $version published the SDK's default 'Package Description', which nuget.org shows as its description: give the project a <Description> in the project or Directory.Build.props." }
+                }
+                continue
+            }
             if (-not $publishedText) { continue }
             # A PackageTags of separators alone publishes no tags.
             $localKey = if ($field -eq 'PackageTags') { (@($localText -split '[;,\s]+' | Where-Object { $_ }) -join ' ') } else { $localText }
@@ -1505,9 +1663,26 @@ function Get-PackageMetadataDrift {
             # deliberate.
             if (-not $localKey -or ($field -eq 'Description' -and $localText -eq 'Package Description' -and $publishedText -ne 'Package Description')) {
                 $would = if ($localText) { "$field '$localText'" } else { "no $field" }
-                [pscustomobject]@{ Id = $id; Version = $version; Field = $field; Message = "$relative would publish $would where $id $version published '$publishedText': restore it in the project or Directory.Build.props (NCodeGroup/Buffers#33 lost both when a .props file stopped being imported)." }
+                [pscustomobject]@{ Id = $id; Version = $version; Field = $field; Kind = 'Lost'; Message = "$relative would publish $would where $id $version published '$publishedText': restore it in the project or Directory.Build.props (NCodeGroup/Buffers#33 lost both when a .props file stopped being imported)." }
             }
         }
+    }
+}
+
+# The update's note on Get-PackageMetadataDrift's findings: the metadata the build lost, then the packages that
+# publish the SDK's default description, each under a heading of its own (the template's ADR-0158 and ADR-0204).
+function Get-PackageMetadataNote([object[]]$Drifts) {
+    $lost = @($Drifts | Where-Object Kind -NE 'Default')
+    if ($lost.Count) {
+        ''
+        'Package metadata lost since the published package:'
+        foreach ($drift in $lost) { "  - $($drift.Message)" }
+    }
+    $sdkDefaults = @($Drifts | Where-Object Kind -EQ 'Default')
+    if ($sdkDefaults.Count) {
+        ''
+        "Packages that publish the SDK's default description:"
+        foreach ($drift in $sdkDefaults) { "  - $($drift.Message)" }
     }
 }
 
@@ -1714,6 +1889,13 @@ try {
         $Data['license'] = $carriedLicense
         $licenseAnswer = $carriedLicense
         "The license answer is blank: the update takes $carriedLicense from package_license, which template v0.63.0 replaced with license, and records it as the license answer."
+    }
+    # A package manager -Data moves takes along the build and test commands that hold the old one's defaults.
+    $managerBefore = Get-Answer 'package_manager'
+    $movedCommands = Get-ManagerCommandAnswer
+    foreach ($key in $movedCommands.Keys) {
+        $Data[$key] = $movedCommands[$key]
+        "$key held the default of the package manager the project leaves, so the update moves it to '$($movedCommands[$key])' with package_manager (the template's ADR-0203)."
     }
     if ($nugetAnswer -eq 'true' -and -not "$licenseAnswer".Trim()) { throw "A NuGet package needs a license, and $project publishes NuGet packages without a license answer. Run the update with the SPDX license expression its packages carry: .\.template\Update-Project.ps1 -Data @{ license = '<SPDX expression, such as MIT or Apache-2.0>' }" }
     $head = git rev-parse HEAD
@@ -2060,7 +2242,7 @@ try {
 
     # A success ends with exit 0, not return, which would hand a caller that runs this with & the exit code of the last
     # git command, such as git apply --check's 1 for a hunk the project lacks.
-    if (-not (git status --porcelain)) { "Already up to date: template $to."; Get-ReleasePolicyNote; Get-LicenseWarning; Get-BadgeReminder; Get-ReadmeNote; Get-ImmutableReleaseNote $false; Get-CodeReviewNote $originRepository; Get-CodeQLVisibilityNote $originRepository; exit 0 }
+    if (-not (git status --porcelain)) { "Already up to date: template $to."; if ($requestedData.Count) { "-Data changed no answer: .copier-answers.yml already held each value it gives, so no file was rendered again. A file those answers gate keeps the version it was rendered from, which is older than template $to when a merge, not an update, moved the _commit in .copier-answers.yml." }; Get-ReleasePolicyNote; Get-LicenseWarning; Get-BadgeReminder; Get-ReadmeNote; Get-ImmutableReleaseNote $false; Get-CodeReviewNote $originRepository; Get-CodeQLVisibilityNote $originRepository; exit 0 }
     "Template $from -> ${to}:"
     $changes | Sort-Object Kind, File | ForEach-Object { '  {0,-9} {1}' -f $_.Kind, $_.File }
     # A file the update leaves as the project had it lost nothing, such as a local edit the new version also makes or a
@@ -2187,6 +2369,7 @@ try {
     Get-ReleaseFollowerNote
     Get-CiCallNote
     Get-CiPermissionNote
+    Get-CalledWorkflowPermissionNote
     Get-ReleaseLineDocNote
     Get-CodeQLVisibilityNote $originRepository
     $offered = [bool]@($shown | Where-Object { $_.File -eq 'SECURITY.md' } | ForEach-Object Lines | Where-Object { $_ -match '^\s*\+Releases are immutable' }).Count
@@ -2217,12 +2400,7 @@ try {
         'To fix them in the repository, run:'
         "  /plan-migration Bring the NuGet logistics up to the template: $(($logistics.Kind | Select-Object -Unique) -join ', ')"
     }
-    $drifts = @(if ((Get-Answer 'nuget_package') -eq 'true') { Get-PackageMetadataDrift })
-    if ($drifts.Count) {
-        ''
-        'Package metadata lost since the published package:'
-        foreach ($drift in $drifts) { "  - $($drift.Message)" }
-    }
+    Get-PackageMetadataNote @(if ((Get-Answer 'nuget_package') -eq 'true') { Get-PackageMetadataDrift })
     # A project that has just turned the C# formatter on: the files IDE0073 now fails (Get-CSharpFileWithoutHeader).
     if ($Data.ContainsKey('csharp_format') -and (Get-Answer 'csharp_format') -eq 'true') {
         $headerless = @(Get-CSharpFileWithoutHeader)
@@ -2252,11 +2430,12 @@ try {
 
     Get-AttributionCheckNote $changes
     Get-CodeQLWorkflowNote $changes $originRepository
-    Get-BaselineNote $originRepository
+    Get-BaselineNote $originRepository (Get-Answer 'repository')
     Get-DevContainerNote $changes
     Get-PowerShellFloorNote
     Get-ChangelogEntriesNote $changes $ownable
     Get-ContributionsNote $contributionsBefore
+    Get-PackageManagerNote $managerBefore
     if ($visibility -and $null -eq $visibility.Private) { $written = @($visibilityFiles | Where-Object { Test-Path -LiteralPath $_ }); if ($written) { Get-VisibilityNote $visibility.Reason $written } }
     Get-LicenseWarning
     Get-BadgeReminder
