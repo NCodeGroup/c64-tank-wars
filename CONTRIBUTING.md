@@ -6,7 +6,7 @@ This repository is public for transparency and doesn't take outside contribution
 
 A GitHub Codespace or a dev container has Git and PowerShell 7: [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json) installs them when it is created. Without one, install:
 
-- Git, and PowerShell 7.6 or later (`pwsh`): every command here runs from the repository root in PowerShell 7.6 or later.
+- Git, and PowerShell 7.6 or later (`pwsh`), in which every command here runs from the repository root.
 - [Node.js](https://nodejs.org/), the major version in `.node-version`: it runs the BASIC tokenizer and the disk writer in `tools/`. With [nvs](https://github.com/jasongin/nvs), `./.template/Use-Node.ps1` picks it.
 - [pnpm](https://pnpm.io/) 10, for the web version's page in `web/`: `npm install -g pnpm@10.34.9` once, with the Node.js above. A pnpm 10 already on `PATH` runs the version `web/package.json`'s `packageManager` pins by itself. `./build/build.ps1` installs the page's packages from `web/pnpm-lock.yaml` with it.
 - The [GitHub CLI](https://cli.github.com/), signed in, only to update `vendor/brand/` with `node vendor/brand/vendoring/vendor-brand.mjs --update <version> --lock vendor/brand/brand.lock.json`.

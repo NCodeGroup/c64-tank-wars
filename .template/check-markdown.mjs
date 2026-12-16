@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Marcin Polewski
+// SPDX-License-Identifier: MIT
+
 // Checks the project's Markdown: every relative link in a Markdown file Git tracks or would add points to a file that
 // exists, and a link with a # anchor into a Markdown file to one of its headings, as GitHub makes the anchor. Fenced
 // code, inline code and links with a scheme, such as https: or mailto:, are skipped. The "Markdown checks" job of
@@ -16,7 +19,9 @@ import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const HEADING = /^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/;
-const FENCE = /^\s{0,3}(`{3,}|~{3,})(.*)$/;
+// A fence opens and closes at any indentation, so a fenced block indented under a list item, as CommonMark reads one
+// there, is skipped too.
+const FENCE = /^\s*(`{3,}|~{3,})(.*)$/;
 const INLINE_CODE = /`[^`]*`/g;
 const VENDORED = /(^|\/)vendor\//i;
 const ENTRY_FILE = /(^|\/)changelog\.d\/(?!README\.md$)[^/]+\.md$/i;

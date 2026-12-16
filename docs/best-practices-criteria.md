@@ -243,7 +243,7 @@ The [gold criteria](https://www.bestpractices.dev/en/criteria/2), 23 in all.
 | Criterion | Req | N/A | URL | Answer and evidence |
 | --- | --- | --- | --- | --- |
 | `code_review_standards` | MUST | yes | yes | **Met**: [CONTRIBUTING.md](../CONTRIBUTING.md) says what a reviewer checks in each pull request and when one is acceptable. |
-| `two_person_review` | MUST | no | no | **Person**: at least half of the changes reviewed before release by someone other than their author; Unmet with one maintainer. |
+| `two_person_review` | MUST | no | no | **Person**: at least half of the changes reviewed before release by someone other than their author; Unmet with one maintainer, as NCode Review's approval is a bot's. |
 | `build_reproducible` | MUST | yes | yes | **Check**: N/A when no build occurs; otherwise Met once a rebuild of a release's tag is shown to match it. |
 | `test_invocation` | MUST | no | yes | **Met**: `./build/test.ps1`, the test command [CONTRIBUTING.md](../CONTRIBUTING.md) names. |
 | `test_continuous_integration` | MUST | no | yes | **Met**: `.github/workflows/ci.yml` runs the build and the tests on every pull request. |
@@ -273,7 +273,7 @@ These criteria need people or their settings, which the template can't supply. C
 level to expect is known up front:
 
 - `access_continuity` (silver MUST): a second owner of the GitHub organization, as [GOVERNANCE.md](../GOVERNANCE.md) says. With one maintainer, silver stops below 100% here, whatever else is met.
-- `bus_factor` (silver SHOULD, gold MUST) and `two_person_review` (gold MUST): a second maintainer.
+- `bus_factor` (silver SHOULD, gold MUST) and `two_person_review` (gold MUST): a second maintainer; NCode Review's approval is a bot's, not a person's.
 - `contributors_unassociated` (gold MUST): two significant contributors from different organizations.
 - `small_tasks` (gold MUST): unmet while the `contributions` answer isn't `open`: the project takes no outside code yet, so it offers no small tasks to new contributors.
 - `require_2FA` (gold MUST) and `secure_2FA` (gold SHOULD): the GitHub organization requires two-factor authentication, with secure methods only; only an owner can confirm it. Autofill's answer ('GitHub requires 2FA as of March 2023') is not evidence of the organization's own setting: an owner confirms it, and it stays Unmet until then.
@@ -287,7 +287,7 @@ The Gap rows are the rest: each stays Unmet until the project, or a later templa
 The Check rows depend on these. Run them at the commit you answer for, and cite what they show.
 
 - **Coverage** (`test_most`, `test_statement_coverage80`, `test_statement_coverage90`, `test_branch_coverage80`): the coverage tool of the project's language. The criteria need a measured number, even when CI doesn't gate on it.
-- **Leaked credentials** (`no_leaked_credentials`): `gitleaks git --log-opts="--all" .` scans every commit, and Security > Secret scanning shows GitHub's own findings.
+- **Leaked credentials** (`no_leaked_credentials`): `gitleaks git --log-opts="--all" .` scans every commit, and Security > Secret scanning shows GitHub's own findings. In a shallow clone, which `git rev-parse --is-shallow-repository` shows as `true`, run `git fetch --unshallow origin` first, since the scan then misses the older history and reads each boundary commit as adding its files whole; leave `no_leaked_credentials` open when that fetch fails.
 - **Cryptography** (the `crypto_*` criteria): `git grep -n -i -E "crypt|cipher|hmac|md5|sha1|random"` in the project's own code. Nothing but hashes used as identifiers, such as a SHA-256 fingerprint, makes the cryptography criteria N/A.
 - **Network and TLS** (`crypto_used_network`, `crypto_tls12`, `crypto_certificate_verification`, `crypto_verification_private`): `git grep -n "http://"` finds a plain HTTP address other than localhost, and `git grep -n -i -E "rejectUnauthorized|NODE_TLS_REJECT_UNAUTHORIZED|ServerCertificateCustomValidationCallback|SkipCertificateCheck|verify=False|SslProtocols"` finds verification turned off or an old protocol pinned.
 - **A build** (`build` and the silver `build_*` criteria): a build makes the files users run, such as a compile or a bundle; a typecheck or a lint isn't one.
