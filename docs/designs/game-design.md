@@ -159,7 +159,7 @@ site in a headless browser on its default ROMs.
 | A tampered build tool changes the released programs | 64tass comes from the distribution's package manager in CI; the Node.js tools use only Node's built-in modules; actions are pinned by commit (the template's ADR-0008) | Trust in the distribution's 64tass package |
 | A released file differs from its sources | Releases attach only what CI built from the tagged commit | None beyond the above |
 | The web version reports visits to another site or leaves it | The build serves vc64web's page without its analytics script and its redirect to another site, and `./build/test.ps1` fails on an outside script, stylesheet or redirect in it, on any outside URL in the game's pages, or on any address in the page's bundle but the namespaces and documentation addresses it names and never loads ([D11](#decisions)) | vc64web's hidden menu holds a CSDb browser and an Open ROMs download that reach `csdb.dk` and `mega65.github.io` if a visitor opens it |
-| Another site frames the emulator and runs code in this site's origin through vc64web's `script` message | The site's copy of vc64web's page stops loading when any page above it, or the page that opened it, is from another origin ([D11](#decisions)) | None: the site is served at the root of its own custom domain, an origin no other site shares ([D9](#decisions)) |
+| Another site frames the emulator and runs code in this site's origin through vc64web's `script` message | The site's copy of vc64web's page stops loading when any page above it, or the page that opened it, is from another origin ([D11](#decisions)) | None: the site is served at the root of its own custom domain, `tank-wars.ncode.io`, an origin no other site shares ([D9](#decisions)) |
 | A vendored file differs from its pinned commit | `tools/vendor.mjs` checks each download against the commit's git blob hash, and `./build/test.ps1` checks every vendored file against `vendored.json` ([D7](#decisions)) | Trust in the upstream repositories at their pinned commits; Dependabot can't see vendored files, so a weekly check keeps them current |
 | A compromised npm package reaches the page | pnpm installs only the exact versions `web/pnpm-lock.yaml` holds, with `--frozen-lockfile`; a version must be three days old before pnpm or Dependabot takes it; no package's install script runs (`strictDepBuilds`); pnpm and `pnpm/action-setup` are pinned ([D12](#decisions)) | Trust in React, MUI, Emotion and the tools that build the bundle (Vite, TypeScript), at their pinned versions |
 | A vendored NCode Brand file differs from its release | `vendor-brand.mjs` verifies the release archive's build provenance attestation before it writes, and `./build/test.ps1` checks every file against `vendor/brand/brand.lock.json` ([D12](#decisions)) | Trust in NCodeGroup/brand's publish workflow |
@@ -227,7 +227,9 @@ owner ([D12](#decisions)).
 - **D9.** GitHub Pages serves each version folder at `/<folder>/` and the newest at the root of the custom domain
   the repository's Pages settings name, rebuilt from the newest release's commit by a workflow of its own at each
   release. [ADR-1009](../decisions/1009-github-pages-serves-every-version-folder-rebuilt-at-each-release.md),
-  with the domain from [ADR-1013](../decisions/1013-the-site-is-served-at-the-root-of-its-custom-domain.md).
+  with the domain from [ADR-1013](../decisions/1013-the-site-is-served-at-the-root-of-its-custom-domain.md), which
+  [ADR-1017](../decisions/1017-the-site-is-served-at-tank-wars-ncode-io-once-the-repository-is-ncodegroups.md) sets to
+  `tank-wars.ncode.io` once the repository is `NCodeGroup/c64-tank-wars`.
 - **D10.** Each version folder's `menu/menu.bas`, a BASIC V2 listing, is its disk's first file and starts the pick by
   printing `LOAD` and `RUN` and filling the keyboard buffer.
   [ADR-1010](../decisions/1010-each-disk-starts-with-a-basic-v2-menu-from-its-version-folder.md).
