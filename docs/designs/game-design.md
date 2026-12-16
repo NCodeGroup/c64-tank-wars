@@ -2,7 +2,7 @@
 
 - **Status:** In progress (phase 1 of 9)
 - **Date:** 2026-12-05
-- **Issue:** [#2](https://github.com/polewskm/c64-tank-wars/issues/2) and the epics after it
+- **Issue:** [#2](https://github.com/NCodeGroup/c64-tank-wars/issues/2) and the epics after it
 - **Authors:** Marcin Polewski
 
 ## Summary
@@ -26,7 +26,7 @@ each a release.
 - **G7.** Anyone can rebuild every release from this repository with 64tass and Node.js.
 
 Non-goals: copying the original's code, graphics or text (this is a tribute, not a port); fast loaders, cartridges or
-memory expansions; more than two players before [#10](https://github.com/polewskm/c64-tank-wars/issues/10).
+memory expansions; more than two players before [#10](https://github.com/NCodeGroup/c64-tank-wars/issues/10).
 
 ## Context
 
@@ -52,7 +52,7 @@ hardware does for free: sprites move with one `POKE`, characters draw terrain ei
 - A turn: the player sets angle and power and fires; the shell flies until it hits a tank, the ground, or leaves the
   battlefield at the left or right edge. Flying above the top edge is allowed: the shell comes back down.
 - Iteration 1: one hit on the other tank wins. Health and blast damage arrive with terrain
-  ([#3](https://github.com/polewskm/c64-tank-wars/issues/3)).
+  ([#3](https://github.com/NCodeGroup/c64-tank-wars/issues/3)).
 
 ### Physics (both versions)
 
@@ -64,7 +64,7 @@ assembly version.
 | Gravity | 12/256 ≈ 0.047 px/step² |
 | Launch speed | power × 11/256 px/step (4.3 at power 100) |
 | Muzzle | 8 px from the pivot along the barrel |
-| Wind ([#4](https://github.com/polewskm/c64-tank-wars/issues/4)) | wind × 1/512 px/step², wind from −10 to +10 |
+| Wind ([#4](https://github.com/NCodeGroup/c64-tank-wars/issues/4)) | wind × 1/512 px/step², wind from −10 to +10 |
 
 At power 100 and 45 degrees a shell travels about 390 pixels and rises about 100, so every target on the screen is in
 reach. Each step adds the velocity to the position, then gravity (and wind) to the velocity. The assembly version
@@ -90,7 +90,7 @@ quadrant picks the signs. BASIC does the same arithmetic in floating point.
 
 - **Memory:** the screen stays at `$0400` with the ROM characters, and the top of BASIC is lowered to `$3000` so the
   sprite shapes can live at `$3000`–`$37FF`. Custom characters for terrain come with
-  [#3](https://github.com/polewskm/c64-tank-wars/issues/3) ([D5](#decisions)).
+  [#3](https://github.com/NCodeGroup/c64-tank-wars/issues/3) ([D5](#decisions)).
 - **Terrain:** iteration 1's flat ground is a row of solid characters. From #3, terrain is drawn with characters that
   fill a cell from the bottom, two 4-pixel half-columns per character, from a height map of 80 columns.
 - **Barrel:** 13 frames (every 15 degrees) are drawn into sprite memory with `SIN` and `COS` at start-up, which takes a
@@ -251,31 +251,31 @@ owner ([D12](#decisions)).
 ## Open Questions
 
 - **Q1.** How terrain is generated (midpoint displacement, sums of sine waves, or both) and how a seed is shown so a
-  landscape can be played again. Decided with [#3](https://github.com/polewskm/c64-tank-wars/issues/3).
+  landscape can be played again. Decided with [#3](https://github.com/NCodeGroup/c64-tank-wars/issues/3).
 - **Q2.** How the computer aims in BASIC, where simulating every candidate shot is slow: a closed-form solution
-  corrected by its last miss is the candidate. Decided with [#5](https://github.com/polewskm/c64-tank-wars/issues/5).
+  corrected by its last miss is the candidate. Decided with [#5](https://github.com/NCodeGroup/c64-tank-wars/issues/5).
 - **Q3.** Which web emulators load a `.d64` reliably enough to link from a release. Decided with
-  [#9](https://github.com/polewskm/c64-tank-wars/issues/9): neither web emulator tried opens the disk from a link
+  [#9](https://github.com/NCodeGroup/c64-tank-wars/issues/9): neither web emulator tried opens the disk from a link
   without Commodore's ROMs. C64 Online brings its own ROMs and starts the disk's menu, from a file picked on your
   computer; VirtualC64 Web opens a file from a link, but asks for Commodore's ROMs before it loads a disk. So a
   release's notes link its version's page on the site ([D9](#decisions)), and [README.md](../../README.md#play-it)
   gives each emulator's steps, VirtualC64 Web's link to the assembly version, and where each way was tried
-  ([#27](https://github.com/polewskm/c64-tank-wars/issues/27)).
+  ([#27](https://github.com/NCodeGroup/c64-tank-wars/issues/27)).
 
 ## Rollout and Phases
 
 Each phase is an epic, a major version and a folder in [src/](../../src/README.md).
 
-1. [#2](https://github.com/polewskm/c64-tank-wars/issues/2) Walking skeleton (v1.0.0): the duel on flat ground, the
+1. [#2](https://github.com/NCodeGroup/c64-tank-wars/issues/2) Walking skeleton (v1.0.0): the duel on flat ground, the
    build and the release pipeline.
-2. [#3](https://github.com/polewskm/c64-tank-wars/issues/3) Terrain and the setup screen (v2.0.0).
-3. [#4](https://github.com/polewskm/c64-tank-wars/issues/4) Wind (v3.0.0).
-4. [#5](https://github.com/polewskm/c64-tank-wars/issues/5) Computer opponent and demo mode (v4.0.0).
-5. [#6](https://github.com/polewskm/c64-tank-wars/issues/6) Sound (v5.0.0).
-6. [#7](https://github.com/polewskm/c64-tank-wars/issues/7) Weather (v6.0.0).
-7. [#8](https://github.com/polewskm/c64-tank-wars/issues/8) XC=BASIC version.
-8. [#9](https://github.com/polewskm/c64-tank-wars/issues/9) Play anywhere: the web version, disk menu, web emulators, the C64 Ultimate.
-9. [#10](https://github.com/polewskm/c64-tank-wars/issues/10) Weapons, money and more players.
+2. [#3](https://github.com/NCodeGroup/c64-tank-wars/issues/3) Terrain and the setup screen (v2.0.0).
+3. [#4](https://github.com/NCodeGroup/c64-tank-wars/issues/4) Wind (v3.0.0).
+4. [#5](https://github.com/NCodeGroup/c64-tank-wars/issues/5) Computer opponent and demo mode (v4.0.0).
+5. [#6](https://github.com/NCodeGroup/c64-tank-wars/issues/6) Sound (v5.0.0).
+6. [#7](https://github.com/NCodeGroup/c64-tank-wars/issues/7) Weather (v6.0.0).
+7. [#8](https://github.com/NCodeGroup/c64-tank-wars/issues/8) XC=BASIC version.
+8. [#9](https://github.com/NCodeGroup/c64-tank-wars/issues/9) Play anywhere: the web version, disk menu, web emulators, the C64 Ultimate.
+9. [#10](https://github.com/NCodeGroup/c64-tank-wars/issues/10) Weapons, money and more players.
 
 ## References
 

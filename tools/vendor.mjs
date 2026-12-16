@@ -127,7 +127,7 @@ const KEPT = ['README.md', MANIFEST];
 const VENDOR = 'vendor';
 // vendor/brand is NCode Brand's: its own vendor/brand/vendoring/vendor-brand.mjs --check covers it (ADR-1012).
 const VENDOR_ENTRIES = ['.gitattributes', 'vc64web', 'open-roms', 'imagery', 'tank-wars-roms', 'brand'];
-const USER_AGENT = 'c64-tank-wars-vendor (https://github.com/polewskm/c64-tank-wars)';
+const USER_AGENT = 'c64-tank-wars-vendor (https://github.com/NCodeGroup/c64-tank-wars)';
 
 export function sha256(bytes) {
   return createHash('sha256').update(bytes).digest('hex');

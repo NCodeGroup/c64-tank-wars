@@ -1,8 +1,8 @@
 # Journal
 
 How C64 Tank Wars came to be, one iteration at a time: the prompts that steered each one, what was built, and what it
-taught. The [releases](https://github.com/polewskm/c64-tank-wars/releases) hold the programs each iteration produced;
-the epics ([#2](https://github.com/polewskm/c64-tank-wars/issues/2) onwards) hold the work.
+taught. The [releases](https://github.com/NCodeGroup/c64-tank-wars/releases) hold the programs each iteration produced;
+the epics ([#2](https://github.com/NCodeGroup/c64-tank-wars/issues/2) onwards) hold the work.
 
 Lessons that became rules live in [AGENTS.md](../AGENTS.md) or a [decision record](decisions/README.md); this page
 says where each came from.
@@ -47,7 +47,7 @@ assembler the homelab's online IDE already supports, the better one if it has bo
   the wind's direction and speed; its landscape is generated at random. It also has two to ten players, any of them
   computer-controlled, and a shop of weapons between rounds
   ([MobyGames](https://www.mobygames.com/game/67542/tank-wars/)), which became
-  [#10](https://github.com/polewskm/c64-tank-wars/issues/10).
+  [#10](https://github.com/NCodeGroup/c64-tank-wars/issues/10).
 - The repository was made from the project template (`New-Project.ps1 -CreateRemote`): stack "Other", MIT licence,
   `release: tag+release`.
 - The game's [design](designs/game-design.md) and decisions [1000](decisions/1000-the-game-is-written-in-basic-v2-and-6502-assembly-side-by-side.md)
@@ -55,7 +55,7 @@ assembler the homelab's online IDE already supports, the better one if it has bo
 - Nine epics were filed, one per iteration, and the first one split into stories; the rest wait for their turn.
 - "Random/configurable terrain" has a plan: a height map per column, generated from a seed by midpoint displacement
   (jagged mountains) or smoothed (rolling hills), or flat; craters lower the height map
-  ([#3](https://github.com/polewskm/c64-tank-wars/issues/3) decides the details).
+  ([#3](https://github.com/NCodeGroup/c64-tank-wars/issues/3) decides the details).
 
 ### Lessons
 
@@ -69,11 +69,11 @@ assembler the homelab's online IDE already supports, the better one if it has bo
 
 ## Iteration 1: the walking skeleton (2026-12-05)
 
-Epic [#2](https://github.com/polewskm/c64-tank-wars/issues/2), stories #11 to #14.
+Epic [#2](https://github.com/NCodeGroup/c64-tank-wars/issues/2), stories #11 to #14.
 
 ### Prompts
 
-> fyi, i cant merge this because of failing checks: https://github.com/polewskm/c64-tank-wars/pull/15
+> fyi, i cant merge this because of failing checks: https://github.com/NCodeGroup/c64-tank-wars/pull/15
 
 > hah, a thought, can we also ship (in some iteration), a playable online web version that is hosted on github pages?
 
@@ -99,7 +99,7 @@ After v1.0.0 shipped:
 The folders moved to `src/v1` and onwards, the scheme unchanged
 ([ADR-1006](decisions/1006-iteration-folders-live-under-src.md)).
 
-The web version joined [#9](https://github.com/polewskm/c64-tank-wars/issues/9), with its two decisions first: which
+The web version joined [#9](https://github.com/NCodeGroup/c64-tank-wars/issues/9), with its two decisions first: which
 emulator to embed, and which ROMs it may boot, since Commodore's aren't freely redistributable.
 
 ### What was built
@@ -135,7 +135,7 @@ emulator to embed, and which ROMs it may boot, since Commodore's aren't freely r
 
 ## Play anywhere: the web version, the disk menu and the C64 Ultimate (2026-12-05 to 2026-12-06)
 
-Epic [#9](https://github.com/polewskm/c64-tank-wars/issues/9), stories #21 to #27, run by `/run-epic` on autopilot in
+Epic [#9](https://github.com/NCodeGroup/c64-tank-wars/issues/9), stories #21 to #27, run by `/run-epic` on autopilot in
 GitHub Copilot in VS Code.
 
 ### Prompts
@@ -195,7 +195,7 @@ and a C64 Ultimate runs them from a USB stick (option 1):
 
 ### What was built
 
-- [#21](https://github.com/polewskm/c64-tank-wars/issues/21), pull request #28: the decisions to embed vc64web
+- [#21](https://github.com/NCodeGroup/c64-tank-wars/issues/21), pull request #28: the decisions to embed vc64web
   ([ADR-1007](decisions/1007-the-web-version-embeds-vc64web-vendored-at-a-pinned-commit.md)), boot MEGA65's Open
   ROMs ([ADR-1008](decisions/1008-open-roms-boot-the-web-version-and-commodore-roms-come-from-the-visitor.md)), serve
   every version folder on GitHub Pages
