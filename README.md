@@ -55,10 +55,11 @@ version folder's files too, such as <https://polewskm.github.io/c64-tank-wars/v1
   A `.prg` starts at once, the BASIC version once it has drawn its tanks. The `.d64` starts the disk's menu: RETURN
   picks the assembly version, and cursor down then RETURN the BASIC version. It loads files from your computer, so
   no link here opens the game in it.
-- **VirtualC64 Web,** <https://vc64web.github.io/>, the emulator the site's page embeds, opens a file from a link:
-  <https://vc64web.github.io/#openROMS=true#https://c64.ncode.io/v1/tankwars.prg> starts the assembly version at
-  once on the MEGA65 project's free Open ROMs. On them the BASIC version stops with `?NOT IMPLEMENTED ERROR IN 30`,
-  and a link to the disk, <https://vc64web.github.io/#https://c64.ncode.io/v1/tankwars.d64>, first opens its System
+- **VirtualC64 Web,** <https://vc64web.github.io/>, the emulator the game's site embeds, opens a file from a link:
+  <https://vc64web.github.io/#openROMS=true#https://polewskm.github.io/c64-tank-wars/v1/tankwars.prg> starts the
+  assembly version at once on the MEGA65 project's free Open ROMs. On them the BASIC version stops with
+  `?NOT IMPLEMENTED ERROR IN 30`, and a link to the disk,
+  <https://vc64web.github.io/#https://polewskm.github.io/c64-tank-wars/v1/tankwars.d64>, first opens its System
   ROMs dialog, which asks for Commodore's BASIC, KERNAL and character ROMs, and the 1541's for a disk.
 - **A local preview:** `./build/build.ps1` also builds the web version into `artifacts/site/` (it needs pnpm, as
   [CONTRIBUTING.md](CONTRIBUTING.md) says), and `node tools/serve.mjs` serves it at <http://127.0.0.1:8064/>, each
