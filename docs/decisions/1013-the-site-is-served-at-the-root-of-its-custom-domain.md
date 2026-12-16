@@ -1,6 +1,6 @@
 # 1013. The site is served at the root of its custom domain
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by 1017)
 - **Date:** 2026-12-05
 - **Deciders:** Marcin Polewski
 - **Amends:** 1009

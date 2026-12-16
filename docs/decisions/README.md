@@ -78,7 +78,8 @@ records are indexed in [project-template/](project-template/README.md).
 | [1010](1010-each-disk-starts-with-a-basic-v2-menu-from-its-version-folder.md) | Each disk starts with a BASIC V2 menu from its version folder | Accepted |
 | [1011](1011-the-sites-vc64web-page-stays-on-the-site-and-the-games-page-takes-the-visitors-roms.md) | The site's vc64web page stays on the site, and the game's page takes the visitor's ROMs (amends 1007, 1008) | Accepted (amended by 1015) |
 | [1012](1012-the-web-versions-page-is-typescript-react-and-mui-themed-with-ncode-brand.md) | The web version's page is TypeScript, React and MUI, themed with NCode Brand | Accepted |
-| [1013](1013-the-site-is-served-at-the-root-of-its-custom-domain.md) | The site is served at the root of its custom domain (amends 1009) | Accepted |
+| [1013](1013-the-site-is-served-at-the-root-of-its-custom-domain.md) | The site is served at the root of its custom domain (amends 1009) | Accepted (amended by 1017) |
 | [1014](1014-the-page-steers-joystick-port-2-from-its-own-gamepad-and-touch-controls.md) | The page steers joystick port 2 from its own gamepad and touch controls | Accepted |
 | [1015](1015-the-web-versions-page-offers-rom-profiles-and-any-slot-takes-the-visitors-own-rom.md) | The web version's page offers ROM profiles, and any slot takes the visitor's own ROM (amends 1008, 1011) | Accepted (amended by 1016) |
 | [1016](1016-the-site-takes-its-default-roms-from-c64-roms-releases-pinned-by-sha-256.md) | The site takes its default ROMs from c64-roms releases, pinned by SHA-256 (amends 1008, 1015) | Accepted |
+| [1017](1017-the-site-is-served-at-tank-wars-ncode-io-once-the-repository-is-ncodegroups.md) | The site is served at tank-wars.ncode.io once the repository is NCodeGroup's (amends 1013) | Accepted |
