@@ -41,7 +41,7 @@ How `/ship-plan` lands a reviewed plan. `integrate`: `pull-request` pushes the p
 - review-bots: ncode-review
 - max-review-rounds: 3
 - board: none
-- planning: none
+- planning: NCodeGroup/planning
 - prelude: ./.template/Use-Node.ps1
 - template-feedback: NCodeGroup/project-template
 
@@ -59,9 +59,8 @@ How `/ship-plan` lands a reviewed plan. `integrate`: `pull-request` pushes the p
   step copies the newest folder to the next major version and adds it to [src/README.md](src/README.md);
   earlier folders change only for their own patch releases. Split the next epic with `/decompose-issue` only when its
   turn comes, using what the last iteration taught.
-- **Issue types.** This repository is owned by a user, whose issue types are Task, Bug and Feature: an Epic is a
-  `Feature` with the `epic` label, a Story is a `Feature`, a decision record or chore is a `Task`. Ignore the
-  template's Epic and Story type names where they would fail.
+- **Issue types.** As in every NCodeGroup repository, an Epic is an issue of type Epic with the `epic` label, a Story
+  is a Story, and a decision record or chore is a Task.
 - **Tooling** is Node.js ES modules using only Node's built-in modules (`tools/*.mjs`), with PowerShell 7.6 or later as glue
   (`build/*.ps1`); never Python ([ADR-1001](docs/decisions/1001-64tass-and-nodejs-build-every-program-and-disk.md)).
 - **The web page.** `web/` holds the one page every version folder shares: a TypeScript, React and MUI package of
@@ -96,7 +95,7 @@ How `/ship-plan` lands a reviewed plan. `integrate`: `pull-request` pushes the p
   not a trailing space.
 - **Built in GitHub Actions.** Everything a release ships is built by GitHub Actions from this repository, and no
   build, release or story needs a machine at hand: a C64 Ultimate plays a release's `.d64` or `.prg` from a USB
-  stick, so nothing sends builds to one ([#26](https://github.com/polewskm/c64-tank-wars/issues/26), closed as not
+  stick, so nothing sends builds to one ([#26](https://github.com/NCodeGroup/c64-tank-wars/issues/26), closed as not
   planned).
 - **BASIC listings** are petcat-style text: lower-case keywords, `{codes}` inside strings, one numbered line per line,
   each line at most 80 characters as `LIST` shows it, so it can be edited on a real C64.

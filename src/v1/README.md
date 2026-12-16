@@ -1,6 +1,6 @@
 # v1: The Walking Skeleton
 
-The smallest playable duel ([epic #2](https://github.com/polewskm/c64-tank-wars/issues/2)): two players take turns on
+The smallest playable duel ([epic #2](https://github.com/NCodeGroup/c64-tank-wars/issues/2)): two players take turns on
 flat ground, setting the barrel's angle (0–180) and the shot's power (0–100), and the shell flies under gravity.
 Hitting the other tank wins; fire starts a new game. A joystick in either port or the cursor keys aim, and the fire
 button, RETURN or SPACE fire.
