@@ -24,9 +24,10 @@ joystick in either port or the keyboard controls whoever's turn it is.
 ## Play It
 
 Each [release](https://github.com/polewskm/c64-tank-wars/releases) carries the disk `tankwars-<tag>.d64`, such as
-`tankwars-v1.3.0.d64`, with both versions, and each program on its own as a `.prg`. The site serves each version
-folder's files too, such as <https://c64.ncode.io/v1/tankwars.d64>, <https://c64.ncode.io/v1/tankwars.prg> and
-<https://c64.ncode.io/v1/tankwars-basic.prg>, to a page on any site.
+`tankwars-v1.3.0.d64`, with both versions, and each program on its own as a `.prg`. The game's site serves each
+version folder's files too, such as <https://polewskm.github.io/c64-tank-wars/v1/tankwars.d64>,
+<https://polewskm.github.io/c64-tank-wars/v1/tankwars.prg> and
+<https://polewskm.github.io/c64-tank-wars/v1/tankwars-basic.prg>, to a page on any site.
 
 - **VICE:** `x64sc -autostart tankwars-v1.3.0.d64` shows the disk's menu; or drag the file onto its window. Pick a
   version with a joystick in either port or the cursor keys, then fire, RETURN or SPACE.
@@ -37,8 +38,9 @@ folder's files too, such as <https://c64.ncode.io/v1/tankwars.d64>, <https://c64
   browse to the stick and pick the file: a `.prg` runs straight from the menu, and the `.d64` with the menu's
   Mount & Run command, which mounts it in the Ultimate's drive, as
   [the Ultimate 64's manual](https://1541u-documentation.readthedocs.io/en/latest/ultimate64-manual.html) describes.
-- **In a browser:** <https://c64.ncode.io/> plays the newest version, and each version folder has a page of its own,
-  such as <https://c64.ncode.io/v1/>, which each release's notes link. The page's ROM panel offers ROM profiles, each
+- **The game's site,** <https://polewskm.github.io/c64-tank-wars/>, plays the newest version in a browser, and each
+  version folder has a page of its own, such as <https://polewskm.github.io/c64-tank-wars/v1/>, which each release's
+  notes link. The page's ROM panel offers ROM profiles, each
   naming a ROM for the emulator's KERNAL, BASIC, character set and 1541 drive slots: **Free: Tank Wars ROMs**, the
   default, starts all three programs at once on NCode Group's MIT-licensed
   [C64 ROMs](vendor/tank-wars-roms/README.md), **Free: MEGA65 Open ROMs** starts the assembly version, and **Your own
@@ -48,15 +50,25 @@ folder's files too, such as <https://c64.ncode.io/v1/tankwars.d64>, <https://c64
   into its own KERNAL. Click the C64's screen and play with the
   keys below, or with a gamepad: its left stick or d-pad, and A, B, X, Y, a shoulder button or a trigger to fire. On a
   touch screen, the page shows a joystick and a Fire button by the C64's screen.
+- **NCode C64,** <https://c64.ncode.io/>, is the site of [NCode C64](https://github.com/NCodeGroup/c64), NCode
+  Group's C64 emulator for the browser, and has no page of the game's own. It runs on a KERNAL, a BASIC and a
+  character ROM that you give it: in its ROMs panel, pick a file for each of the KERNAL, BASIC and character ROM
+  slots, your own Commodore ROM files or the free `kernal.rom`, `basic.rom` and `chargen.rom` of the
+  [Tank Wars ROMs](vendor/tank-wars-roms/README.md), which it keeps in your browser. Once the C64's screen shows
+  `READY.`, click the Program (.prg) button and pick a release's `.prg`: `tankwars-<tag>.prg` starts the assembly
+  version at once, and `tankwars-basic-<tag>.prg` the BASIC version once it has drawn its tanks. It takes no
+  `.d64`, and no keys or joystick yet, so the game waits for the first shot:
+  [NCode C64's sound and input epic](https://github.com/NCodeGroup/c64/issues/7) brings them.
 - **C64 Online,** <https://c64online.com/c64-online-emulator/>, brings its own ROMs and runs all three files:
   download one from a release, click the Load Program button (the folder) under the C64's screen and pick the file.
   A `.prg` starts at once, the BASIC version once it has drawn its tanks. The `.d64` starts the disk's menu: RETURN
   picks the assembly version, and cursor down then RETURN the BASIC version. It loads files from your computer, so
   no link here opens the game in it.
-- **VirtualC64 Web,** <https://vc64web.github.io/>, the emulator the site's page embeds, opens a file from a link:
-  <https://vc64web.github.io/#openROMS=true#https://c64.ncode.io/v1/tankwars.prg> starts the assembly version at
-  once on the MEGA65 project's free Open ROMs. On them the BASIC version stops with `?NOT IMPLEMENTED ERROR IN 30`,
-  and a link to the disk, <https://vc64web.github.io/#https://c64.ncode.io/v1/tankwars.d64>, first opens its System
+- **VirtualC64 Web,** <https://vc64web.github.io/>, the emulator the game's site embeds, opens a file from a link:
+  <https://vc64web.github.io/#openROMS=true#https://polewskm.github.io/c64-tank-wars/v1/tankwars.prg> starts the
+  assembly version at once on the MEGA65 project's free Open ROMs. On them the BASIC version stops with
+  `?NOT IMPLEMENTED ERROR IN 30`, and a link to the disk,
+  <https://vc64web.github.io/#https://polewskm.github.io/c64-tank-wars/v1/tankwars.d64>, first opens its System
   ROMs dialog, which asks for Commodore's BASIC, KERNAL and character ROMs, and the 1541's for a disk.
 - **A local preview:** `./build/build.ps1` also builds the web version into `artifacts/site/` (it needs pnpm, as
   [CONTRIBUTING.md](CONTRIBUTING.md) says), and `node tools/serve.mjs` serves it at <http://127.0.0.1:8064/>, each
@@ -75,7 +87,8 @@ Hit the other tank to win.
 | Where | How it was tried | Assembly version | BASIC version | The disk's menu |
 | --- | --- | --- | --- | --- |
 | VICE | PAL and NTSC, with the keys and a joystick in each port, when the menu was written ([#22](https://github.com/polewskm/c64-tank-wars/issues/22)); the programs haven't changed since v1.1.0 | Starts | Starts | Starts both |
-| The site, <https://c64.ncode.io/v1/> | The built site on the Tank Wars ROMs v0.1.0, with `node tools/site-try.mjs` in a new headless Chrome 158 profile | Starts at once | Starts | Starts, and starts the assembly version |
+| The game's site, <https://polewskm.github.io/c64-tank-wars/v1/> | The built site on the Tank Wars ROMs v0.1.0, with `node tools/site-try.mjs` in a new headless Chrome 158 profile | Starts at once | Starts | Starts, and starts the assembly version |
+| NCode C64, <https://c64.ncode.io/> | v1.5.0's `.prg` files, picked with its Program (.prg) button, on the Tank Wars ROMs v0.1.0's KERNAL, BASIC and character ROM, in a new headless Chrome 158 profile; it takes no keys or joystick yet | Starts | Starts | Not offered: it takes no `.d64` |
 | C64 Online | v1.3.0's files, picked with its Load Program button, in a new headless Chrome 158 profile | Starts | Starts | Starts both |
 | VirtualC64 Web | The links above, in a new headless Chrome 158 profile | Starts at once on Open ROMs | Stops with `?NOT IMPLEMENTED ERROR IN 30` on Open ROMs; not tried with Commodore ROMs | Asks for ROMs; not tried with Commodore ROMs |
 | C64 Ultimate | Not tried yet | – | – | – |
