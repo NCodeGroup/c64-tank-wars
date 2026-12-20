@@ -32,5 +32,6 @@ releases change their folder in place, and a release attaches the files built fr
 
 ## References
 
-- [ADR-1005](1005-each-iteration-is-a-major-version-with-a-folder-of-its-own.md).
+- [ADR-1005](1005-each-iteration-is-a-major-version-with-a-folder-of-its-own.md): Each iteration is a major version
+  with a folder of its own.
 - [`src/README.md`](../../src/README.md).
