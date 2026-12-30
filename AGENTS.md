@@ -2,7 +2,7 @@
 
 A Tank Wars (1990) style artillery duel for the Commodore 64, in BASIC V2 and 6502 assembly, grown one playable iteration at a time.
 
-Instructions for every coding agent in this repository. This file is an index: read each file it lists, in order, then the sections below. Where the project's instructions differ from the template's, the project's win. Claude Code reads this file through `CLAUDE.md` and imports each `@` file. GitHub Copilot reads it directly and loads every `.github/instructions/*.instructions.md` file on its own.
+Instructions for every coding agent in this repository. This file is an index: read each file it lists, in order, then the sections below. Where the project's instructions differ from the template's, the project's win. Claude Code reads `CLAUDE.md`, and this file through `.claude/rules/agents.md`, which imports it and the template's rules. GitHub Copilot reads it directly and loads every `.github/instructions/*.instructions.md` file on its own.
 
 This file belongs to the project: template updates never change it. Keep it under 200 lines; put anything longer in a listed file.
 
@@ -12,7 +12,7 @@ For an agent working for someone without write access to this repository. First 
 
 ## Instructions
 
-- @.github/instructions/project-template.instructions.md — the plan-then-execute workflow and base conventions, from the project template. Template updates replace it; never edit it. To change one of its rules, override it below or in a listed file.
+- `.github/instructions/project-template.instructions.md` — the plan-then-execute workflow and base conventions, from the project template. Template updates replace it; never edit it. To change one of its rules, override it below or in a listed file.
 - `docs/decisions/` — this project's architecture decision records, and in `project-template/` the template's; read the ones a change touches before deciding otherwise.
 - @docs/designs/game-design.md — the game's design: screen, rules, physics, memory maps and controls of both versions, and the iterations.
 
